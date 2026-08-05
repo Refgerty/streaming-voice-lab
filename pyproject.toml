@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streaming-voice-lab"
+version = "0.1.0"
+description = "Measure and fix the two artefacts a caller hears in a streaming voice agent: slow first audio and clicks between chunks."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Dmytro Kravets", email = "dmytro.kravets.17@gmail.com" }]
+keywords = ["tts", "streaming", "voice-ai", "audio", "crossfade", "latency", "asr"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/dmytro-kravets/streaming-voice-lab"
+Issues = "https://github.com/dmytro-kravets/streaming-voice-lab/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
