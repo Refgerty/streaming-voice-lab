@@ -147,7 +147,7 @@ configuration or data.
 ## Install
 
 ```bash
-git clone https://github.com/<your-user>/streaming-voice-lab
+git clone https://github.com/Refgerty/streaming-voice-lab
 cd streaming-voice-lab
 pip install -e .
 pytest
