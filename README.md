@@ -7,9 +7,9 @@ phone, and neither of them is the model:
 2. **whether the audio clicks between chunks.**
 
 This is a small, dependency-light library that fixes both and, more to the
-point, **measures** both. Every number below is produced by `bench/run_bench.py`
-on a synthetic decoder, so you can reproduce it in one command without a GPU,
-model weights or a network connection.
+point, **measures** both. Every number below is produced by the scripts in
+`bench/` on a synthetic decoder, so you can reproduce each table with one
+command and without a GPU, model weights or a network connection.
 
 ```bash
 python bench/run_bench.py
@@ -90,6 +90,42 @@ python bench/run_bench.py --wav out
 # out/reference.wav  out/naive.wav  out/crossfade.wav
 ```
 
+## Is the new setting really better?
+
+A faster first chunk or a smoother seam is a claim about every caller, made
+from a handful of utterances. Utterances differ from each other far more than
+two settings do, so the comparison has to be paired: run A and B on the same
+utterances and look at the difference per utterance. `paired_bootstrap` does
+that and puts a 95% bootstrap interval on the mean difference. It calls a win
+only when the whole interval is on one side of zero. Anything else is a tie.
+
+```bash
+python bench/compare_settings.py
+```
+
+| B against A | n | A | B | B - A [95% CI] | verdict |
+|---|---|---|---|---|---|
+| first chunk 4 frames vs 5: time to first audio, ms | 8 | 38.7 | 37.7 | -1.0 [-5.6, +4.6] | tie |
+| same, more utterances | 40 | 43.0 | 39.2 | -3.8 [-6.7, -0.8] | B better |
+| crossfade vs naive concatenation: worst seam step | 40 | 1.17249 | 0.08784 | -1.08464 [-1.19133, -0.96958] | B better |
+| crossfade overlap 256 vs 512 samples: worst seam step | 40 | 0.08784 | 0.08785 | +0.00001 [-0.00001, +0.00002] | tie |
+
+The timing rows use the cost model above plus simulated machine load (shared by
+A and B on each utterance) and 15% run-to-run noise, so they show the method,
+not a measurement of a real decoder.
+
+- With 8 utterances, a first chunk of 4 frames instead of 5 is a tie: the
+  interval runs from about -5.6 to +4.6 ms. With 40 utterances the same change
+  is a win of 3.8 ms. Same change, different evidence.
+- Halving the crossfade overlap is a tie on the seam metric. That does not mean
+  the two sound the same. It means this metric cannot tell them apart, and the
+  next step is a listening test, not a headline.
+
+`cohen_kappa` is for that next step: how far an automatic label ("this seam
+clicks") agrees with people who listened to the same audio, beyond what two
+raters reach by chance. An automatic metric that does not track the listeners
+gets dropped, however convenient it is.
+
 ---
 
 ## What is in here
@@ -100,8 +136,9 @@ src/streamvoice/
   schedule.py   fixed and two-phase emission schedules
   metrics.py    seam discontinuity, time to first audio, real-time factor
   simulate.py   a decoder stand-in: phase jitter and lookahead, no weights
+  compare.py    paired comparison with a bootstrap interval, Cohen's kappa
 bench/          reproduces the tables above
-tests/          21 tests, including the two claims this repo makes
+tests/          37 tests, including the two claims this repo makes
 ```
 
 Runtime dependency: `numpy`. That is all.

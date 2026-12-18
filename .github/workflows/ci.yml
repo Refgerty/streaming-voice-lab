@@ -23,3 +23,5 @@ jobs:
         run: pytest -q
       - name: Benchmark reproduces
         run: python bench/run_bench.py
+      - name: Comparison table reproduces
+        run: python bench/compare_settings.py
